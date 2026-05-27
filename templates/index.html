@@ -1,189 +1,383 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Vault Self-Service Portal</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vault Onboarding Assistant</title>
+    <style>
+        :root {
+            --bg-main: #ffffff;
+            --bg-alt: #f7f7f8;
+            --text-main: #374151;
+            --text-bold: #111827;
+            --border: #e5e7eb;
+            --accent: #000000;
+            --warning-bg: #fffbeb;
+            --warning-text: #92400e;
+            --warning-border: #fcd34d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* --- Header --- */
+        .header {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--text-bold);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-main);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* --- Chat Container --- */
+        #chat-container {
+            flex-grow: 1;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+            padding-bottom: 120px; /* Space for input */
+        }
+
+        /* --- Welcome Screen --- */
+        .welcome-screen {
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 0 20px;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .welcome-screen h2 {
+            color: var(--text-bold);
+            margin-bottom: 16px;
+            font-size: 1.5rem;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .info-card {
+            background: var(--bg-alt);
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .info-card h3 {
+            font-size: 0.9rem;
+            color: var(--text-bold);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .info-card ul {
+            list-style-type: none;
+            font-size: 0.9rem;
+        }
+
+        .info-card li {
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .info-card li::before {
+            content: "✓";
+            color: #10b981;
+            font-weight: bold;
+        }
+
+        .security-warning {
+            background-color: var(--warning-bg);
+            border: 1px solid var(--warning-border);
+            color: var(--warning-text);
+            padding: 16px;
+            border-radius: 8px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            font-size: 0.95rem;
+        }
+
+        .security-warning svg {
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        /* --- Row-based Chat Messages (Streamlit/Minimal style) --- */
+        .message-row {
+            padding: 24px 20px;
+            border-bottom: 1px solid var(--border);
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+
+        .message-row.bot {
+            background-color: var(--bg-alt);
+        }
+
+        .message-content {
+            max-width: 768px;
+            margin: 0 auto;
+            display: flex;
+            gap: 16px;
+        }
+
+        .avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .avatar.user { background-color: var(--text-bold); color: white; }
+        .avatar.bot { background-color: #10b981; color: white; }
+
+        .text {
+            flex-grow: 1;
+            padding-top: 2px;
+        }
+
+        .text strong {
+            color: var(--text-bold);
+        }
+
+        /* --- Input Area --- */
+        .input-wrapper {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,1) 30%);
+            padding: 30px 20px 20px 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .input-box {
+            width: 100%;
+            max-width: 768px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 0 15px rgba(0,0,0,0.05);
+            border-radius: 8px;
+            background: var(--bg-main);
+            border: 1px solid var(--border);
+        }
+
+        input[type="text"] {
+            flex-grow: 1;
+            padding: 16px;
+            border: none;
+            background: transparent;
+            font-size: 1rem;
+            color: var(--text-bold);
+            outline: none;
+            border-radius: 8px;
+        }
+
+        button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            margin-right: 8px;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        button:hover { opacity: 0.8; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .typing {
+            font-size: 0.9rem;
+            color: #6b7280;
+            font-style: italic;
+            display: none;
+            margin-top: 8px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+    </style>
 </head>
 <body>
 
-<!-- Header -->
-<header class="header">
-  <div class="logo">
-    <div class="logo-icon"></div>
-    Vault Self-Service Portal
-  </div>
-  <div class="header-meta">
-    <span class="status-dot"></span>ONLINE &nbsp;·&nbsp; llama3.2:3b &nbsp;·&nbsp; LOCAL
-  </div>
-</header>
-
-<div class="layout">
-
-  <!-- Sidebar -->
-  <aside class="sidebar">
-    <div>
-      <div class="sb-title">Auth Methods</div>
-      <span class="badge b-auth">AppRole Auth</span>
-      <span class="badge b-auth">AWS IAM Auth</span>
-      <span class="badge b-auth">Kubernetes Auth</span>
-      <span class="badge b-auth">GitHub Auth</span>
+    <div class="header">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+        Vault Assistant
     </div>
-    <div>
-      <div class="sb-title">Secret Engines</div>
-      <span class="badge b-eng">KV Secret Engine</span>
-      <span class="badge b-eng">Oracle DB Engine</span>
-      <span class="badge b-eng">LDAP Engine</span>
-    </div>
-    <div>
-      <div class="sb-title">Platform Guide</div>
-      <div class="sb-guide">
-        <span>VM / Server</span> → AppRole<br>
-        <span>AWS EC2/Lambda</span> → IAM Auth<br>
-        <span>Kubernetes Pod</span> → K8s Auth<br>
-        <span>GitHub Actions</span> → GitHub Auth
-      </div>
-    </div>
-  </aside>
 
-  <!-- Main content -->
-  <div class="main">
+    <div id="chat-container">
+        
+        <div class="welcome-screen" id="welcome-screen">
+            <h2>Welcome to Vault Onboarding</h2>
+            <p style="margin-bottom: 24px; color: var(--text-main);">I'm your platform assistant. I can help you architect your integration, recommend the right patterns, and answer technical questions.</p>
+            
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>Supported Auth Methods</h3>
+                    <ul>
+                        <li>AppRole Auth (VMs/Bare Metal)</li>
+                        <li>AWS IAM Auth (EC2/Lambda)</li>
+                        <li>Kubernetes Auth (Pods)</li>
+                        <li>GitHub Auth (CI/CD Actions)</li>
+                    </ul>
+                </div>
+                <div class="info-card">
+                    <h3>Supported Secret Engines</h3>
+                    <ul>
+                        <li>KV Engine (Static Secrets)</li>
+                        <li>Oracle DB Engine (Dynamic)</li>
+                        <li>LDAP Engine (Active Directory)</li>
+                    </ul>
+                </div>
+            </div>
 
-    <!-- ── Screen 1: Mode Selection ── -->
-    <div id="mode-screen" style="display:flex; flex-direction:column;">
-      <div class="mode-intro">
-        <strong>Hello! Welcome to the Vault Self-Service Portal.</strong><br>
-        I'm your internal Vault onboarding engineer. What would you like to do?
-      </div>
-
-      <div class="mode-card" onclick="selectMode('onboard')">
-        <div class="mode-icon">🚀</div>
-        <div>
-          <div class="mode-title">Onboard my application to Vault</div>
-          <div class="mode-desc">Fill in a short form with your app details. I'll recommend the right auth method and secret engine, then walk you through every onboarding step.</div>
-          <div class="mode-chips">
-            <span class="chip">Java on VM</span>
-            <span class="chip">K8s microservice</span>
-            <span class="chip">AWS EC2 workload</span>
-            <span class="chip">GitHub Actions pipeline</span>
-          </div>
+            <div class="security-warning">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                <div>
+                    <strong>Strict Security Notice:</strong>
+                    <p style="margin-top: 4px;">Never share your actual passwords, usernames, tokens, or upload confidential files in this chat. This assistant is for architecture and process guidance only.</p>
+                </div>
+            </div>
         </div>
-      </div>
-
-      <div class="mode-card" onclick="selectMode('qa')">
-        <div class="mode-icon">💬</div>
-        <div>
-          <div class="mode-title">Ask a Vault question</div>
-          <div class="mode-desc">Ask anything about Vault — auth methods, secret engines, policies, best practices, comparisons, or how something works.</div>
-          <div class="mode-chips">
-            <span class="chip">What is AppRole?</span>
-            <span class="chip">KV v1 vs v2</span>
-            <span class="chip">Password rotation options</span>
-            <span class="chip">AWS IAM auth explained</span>
-          </div>
         </div>
-      </div>
 
-      <div class="mode-card" onclick="selectMode('trouble')">
-        <div class="mode-icon">🔧</div>
-        <div>
-          <div class="mode-title">Troubleshoot a Vault issue</div>
-          <div class="mode-desc">Describe your error or problem. I'll diagnose the root cause and give you the exact fix with commands.</div>
-          <div class="mode-chips">
-            <span class="chip">Permission denied</span>
-            <span class="chip">Invalid secret_id</span>
-            <span class="chip">Token expired</span>
-            <span class="chip">K8s auth failing</span>
-          </div>
+    <div class="input-wrapper">
+        <div style="width: 100%; max-width: 768px;">
+            <div class="input-box">
+                <input type="text" id="user-input" placeholder="Ask a question or describe your application..." onkeypress="handleKeyPress(event)">
+                <button id="send-btn" onclick="sendMessage()">Send</button>
+            </div>
+            <div class="typing" id="typing">Assistant is thinking...</div>
         </div>
-      </div>
     </div>
 
-    <!-- ── Screen 2: Onboarding Form ── -->
-    <div id="form-screen">
-      <div class="screen-header">
-        <button class="back-btn" onclick="goBack()">← Back</button>
-        <div class="screen-title">Application Onboarding Form</div>
-      </div>
+    <script>
+        let chatHistory = [];
+        let isFirstMessage = true;
 
-      <div class="form-note">
-        ⚠️ Do not enter actual passwords, tokens, or credentials. This form collects metadata only — sensitive values go directly to the Vault Ops team via secure channel.
-      </div>
+        async function sendMessage() {
+            const inputField = document.getElementById('user-input');
+            const sendBtn = document.getElementById('send-btn');
+            const message = inputField.value.trim();
+            
+            if (!message) return;
 
-      <div class="field">
-        <label class="field-label">Application Name <span class="req">*</span></label>
-        <input class="field-input" id="f-name" placeholder="e.g. payment-service, nbn-reporting">
-      </div>
-      <div class="field">
-        <label class="field-label">Platform <span class="req">*</span></label>
-        <select class="field-select" id="f-platform">
-          <option value="">Select where your app runs...</option>
-          <option value="VM / Bare Metal">VM / Bare Metal</option>
-          <option value="AWS EC2">AWS EC2</option>
-          <option value="AWS Lambda">AWS Lambda</option>
-          <option value="AWS ECS / Fargate">AWS ECS / Fargate</option>
-          <option value="Kubernetes / K8s">Kubernetes / K8s</option>
-          <option value="GitHub Actions">GitHub Actions</option>
-        </select>
-      </div>
-      <div class="field">
-        <label class="field-label">Language / App Type</label>
-        <input class="field-input" id="f-lang" placeholder="e.g. Java Spring Boot, Python Flask, Node.js">
-      </div>
-      <div class="field">
-        <label class="field-label">Secret Type <span class="req">*</span></label>
-        <select class="field-select" id="f-secret">
-          <option value="">Select what secrets your app needs...</option>
-          <option value="Oracle DB credentials">Oracle DB credentials</option>
-          <option value="API keys / static secrets">API keys / static secrets</option>
-          <option value="LDAP credentials">LDAP credentials</option>
-        </select>
-      </div>
-      <div class="field">
-        <label class="field-label">Environment <span class="req">*</span></label>
-        <select class="field-select" id="f-env">
-          <option value="">Select environment...</option>
-          <option value="dev">dev</option>
-          <option value="qa">qa</option>
-          <option value="non-prod">non-prod</option>
-          <option value="prod">prod</option>
-        </select>
-      </div>
-      <div class="field">
-        <label class="field-label">Vault Namespace <span class="req">*</span></label>
-        <input class="field-input" id="f-ns" placeholder="e.g. finance, payments, analytics">
-      </div>
-      <div class="field">
-        <label class="field-label">Access Level</label>
-        <select class="field-select" id="f-access">
-          <option value="read-only">read-only</option>
-          <option value="read-write">read-write</option>
-        </select>
-      </div>
+            // Hide welcome screen on first message
+            if (isFirstMessage) {
+                document.getElementById('welcome-screen').style.display = 'none';
+                isFirstMessage = false;
+            }
 
-      <button class="submit-btn" onclick="submitForm()">Check Onboarding Readiness →</button>
-    </div>
+            // Disable input while generating
+            inputField.disabled = true;
+            sendBtn.disabled = true;
+            document.getElementById('typing').style.display = 'block';
 
-    <!-- ── Screen 3: Chat ── -->
-    <div id="chat-screen">
-      <div class="chat-topbar">
-        <button class="back-btn" onclick="goBack()">← Menu</button>
-        <span class="mode-label ml-qa" id="mode-label">Q&A</span>
-      </div>
-      <div class="messages" id="messages"></div>
-      <div class="input-bar">
-        <textarea id="inp" rows="1" placeholder="Type your message…" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
-        <button class="send-btn" onclick="sendMsg()" title="Send">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="#0d0f14"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
-        </button>
-      </div>
-    </div>
+            appendMessage('user', message);
+            inputField.value = '';
+            
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        message: message, 
+                        history: chatHistory
+                    })
+                });
 
-  </div>
-</div>
+                const data = await response.json();
+                
+                // Format basic markdown bolding
+                let formattedText = data.response.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                appendMessage('bot', formattedText);
 
-<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+                chatHistory.push({ user: message, assistant: data.response });
+                if (chatHistory.length > 6) chatHistory.shift(); // Keep context window light
+
+            } catch (error) {
+                appendMessage('bot', 'Connection error. Please ensure the Flask backend is running.');
+            } finally {
+                // Re-enable input
+                inputField.disabled = false;
+                sendBtn.disabled = false;
+                document.getElementById('typing').style.display = 'none';
+                inputField.focus();
+            }
+        }
+
+        function appendMessage(sender, text) {
+            const chatContainer = document.getElementById('chat-container');
+            
+            const rowDiv = document.createElement('div');
+            rowDiv.className = `message-row ${sender}`;
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+
+            const avatarDiv = document.createElement('div');
+            avatarDiv.className = `avatar ${sender}`;
+            avatarDiv.textContent = sender === 'user' ? 'U' : 'V'; // U for User, V for Vault
+
+            const textDiv = document.createElement('div');
+            textDiv.className = 'text';
+            // Convert newlines to breaks
+            textDiv.innerHTML = text.replace(/\n/g, '<br>');
+
+            contentDiv.appendChild(avatarDiv);
+            contentDiv.appendChild(textDiv);
+            rowDiv.appendChild(contentDiv);
+            
+            chatContainer.appendChild(rowDiv);
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !document.getElementById('send-btn').disabled) {
+                sendMessage();
+            }
+        }
+    </script>
 </body>
 </html>

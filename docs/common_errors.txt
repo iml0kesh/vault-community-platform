@@ -1,80 +1,12 @@
-Vault Common Errors Guide
+### GLOBAL TROUBLESHOOTING PROTOCOL ###
+IF User Error = "Permission Denied" OR "permission denied":
+THEN Cause = "Missing policy, wrong secret path, or missing read capability." [cite: 117]
+THEN Action = "Instruct the user to validate their policy, verify the secret path, and confirm read permissions exist." [cite: 117]
 
-Error: Permission Denied
+IF User Error = "Secret Not Found":
+THEN Cause = "The secret path is incorrect or the secret has not been created yet." [cite: 117]
+THEN Action = "Instruct the user to verify the KV path and confirm secret creation." [cite: 117]
 
-Cause:
-
-Missing policy
-Wrong path
-Missing capability
-
-Resolution:
-
-Validate policy
-Verify secret path
-Confirm read permission exists
-
-Error: Invalid Secret ID
-
-Cause:
-
-Secret ID expired
-Secret ID already used
-
-Resolution:
-
-Generate new secret_id
-
-Error: AppRole Login Failed
-
-Cause:
-
-Wrong role_id
-Wrong secret_id
-AppRole missing policy
-
-Resolution:
-
-Validate AppRole configuration
-Regenerate credentials
-
-Error: Kubernetes Authentication Failed
-
-Cause:
-
-Invalid service account
-Namespace mismatch
-Wrong Vault role
-
-Resolution:
-
-Validate Kubernetes role mapping
-Confirm namespace
-
-Error: Secret Not Found
-
-Cause:
-
-Incorrect secret path
-Secret does not exist
-
-Resolution:
-
-Verify KV path
-Confirm secret creation
-
-FAQ:
-
-Question: What is most common Vault error? Answer: Permission denied.
-
-Question: Why does AppRole fail? Answer: Invalid credentials or missing policy.
-
-Question: Why cannot pod authenticate? Answer: Kubernetes role mismatch.
-
-Keywords:
-
-vault errors
-permission denied
-invalid secret id
-vault troubleshooting
-login failed
+### GOLDEN EXAMPLE: GLOBAL TROUBLESHOOTING ###
+User: I'm getting a generic permission denied error.
+Vault Engineer: The most common Vault error is Permission Denied[cite: 118]. This usually means you are missing a policy, referencing the wrong path, or missing capabilities. Please validate your attached policy and verify your exact secret path.

@@ -1,58 +1,28 @@
-Vault Policy Guide
+### VAULT POLICIES - CORE LOGIC ###
+IF Topic = "Policies" OR "Access Control":
+THEN Concept = "Policies define what secrets an authenticated identity can access. Without a policy, access is denied by default."
+THEN Naming Convention = "[application-name]-[environment]-policy"
+THEN Path Rules = 
+  - For KV v2: Path MUST include /data/ (e.g., `path "kv/data/myapp/*"`)
+  - For Oracle DB: Path is `database/creds/[role-name]`
+  - For LDAP: Path is `ldap/static-cred/[role-name]`
+THEN Vault Config Steps =
+  1. Write policy: `vault policy write [policy-name] [file.hcl]`
+  2. Verify policy: `vault policy read [policy-name]`
+  3. Attach to role: (Done during AppRole, Kubernetes, AWS, or GitHub role creation via `policies=` or `token_policies=` parameters).
 
-Purpose: Policies control access to Vault secrets.
+### POLICY TROUBLESHOOTING PROTOCOL ###
+IF User Error = "Token has no policies":
+THEN Cause = "The authentication role was created without attaching a policy."
+THEN Action = "Instruct the user to recreate their auth role with the `policies=` or `token_policies=` parameter set."
 
-Policies define:
+IF User Error = "Missing capability":
+THEN Cause = "The policy grants 'read' but the user is trying to 'list' or 'create'."
+THEN Action = "Instruct the user to add the missing capability (e.g., 'list', 'update') to their policy."
 
-What secret path user can access
-Which operations are allowed
-Least privilege permissions
-
-Common Capabilities:
-
-read: Allows reading secret.
-
-create: Allows creating secret.
-
-update: Allows updating secret.
-
-delete: Allows deleting secret.
-
-list: Allows listing secret paths.
-
-Policy Example:
-
-path "kv/data/payment-service/*" { capabilities = ["read"] }
-
-Policy Naming Convention:
-
--policy
-
-Example:
-
-payment-service-policy
-
-Common Policy Questions:
-
-Question: Why are policies needed? Answer: Policies enforce access control.
-
-Question: Can user access Vault without policy? Answer: No.
-
-Question: What happens if capability is missing? Answer: Permission denied.
-
-Question: Can policy be attached to AppRole? Answer: Yes.
-
-Policy Best Practices:
-
-Follow least privilege
-Avoid wildcard access
-Separate policies per application
-Restrict production access
-
-Keywords:
-
-vault policy
-capabilities
-permission denied
-access control
-vault authorization
+### GOLDEN EXAMPLE: POLICY PATHS ###
+User: What should my policy look like to read my KV secrets?
+Vault Engineer: For the KV v2 secret engine, your policy path must explicitly include `/data/`. Here is an example:
+path "kv/data/[your-app-name]/*" {
+  capabilities = ["read", "list"]
+}
