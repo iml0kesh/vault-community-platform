@@ -1,0 +1,496 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vault Community Platform</title>
+  <meta name="description" content="Vault Community Platform: learn HashiCorp Vault in plain English, troubleshoot errors, explore real setup examples, and generate Vault policies and app configs." />
+  <meta property="og:title" content="Vault Community Platform" />
+  <meta property="og:description" content="Learn HashiCorp Vault, explore real setup examples, build HCL policies, and troubleshoot errors." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img class="brand-logo" src="favicon.svg" alt="Vault Community Platform logo" width="34" height="34" />
+        <div>
+          <div class="brand-title">Vault Community Platform</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <a
+          class="topbar-link"
+          href="https://github.com/iml0kesh/vault-community-platform"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Contribute on GitHub
+        </a>
+        <button id="theme-toggle" class="btn btn-ghost btn-sm" type="button" aria-label="Toggle color theme">
+          Dark Mode
+        </button>
+      </div>
+    </div>
+
+    <nav class="tabs" aria-label="Main sections">
+      <button class="tab-btn active" data-tab="qa" type="button">Learn &amp; Troubleshoot</button>
+      <button class="tab-btn" data-tab="scenarios" type="button">Real Examples</button>
+      <button class="tab-btn" data-tab="onboard" type="button">Connect an App</button>
+      <button class="tab-btn" data-tab="policy" type="button">Policy Builder</button>
+      <button class="tab-btn" data-tab="troubleshoot" type="button">Fix an Error</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Credential Paste Guard -->
+    <div id="global-secret-alert" class="alert alert-danger hidden" role="alert">
+      <strong>Security reminder:</strong> It looks like you pasted a real credential (<span id="secret-hit-labels"></span>). Even though this runs in your browser, never paste real passwords, tokens, or private keys into web tools.
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         TAB 1: LANDING PAGE (FOR LEARNERS & TROUBLESHOOTERS)
+         ═══════════════════════════════════════════════════════════════════════ -->
+    <section id="tab-qa" class="tab-panel active">
+      <div class="welcome-hero">
+        <h1>Vault Community Platform</h1>
+        <p>Ask a question in plain English, explore real setup examples, or use the guided tools to connect your application to HashiCorp Vault.</p>
+
+        <div class="search-area">
+          <div class="search-box-wrap">
+            <input
+              id="qa-search-input"
+              type="search"
+              placeholder="Ask a question... e.g. 'what is vault', 'jenkins pipeline', 'KV v1 vs v2'"
+              autocomplete="off"
+            />
+            <button id="qa-search-btn" class="btn btn-primary btn-sm" type="button">Search</button>
+            <button id="qa-clear-btn" class="btn btn-ghost btn-sm" type="button">Clear</button>
+          </div>
+          <div id="qa-suggest" class="search-suggest hidden" role="listbox" aria-label="Suggested answers"></div>
+        </div>
+
+        <div class="quick-starts" id="qa-quick-chips">
+          <button class="chip" data-q="What is HashiCorp Vault?" type="button">What is Vault?</button>
+          <button class="chip" data-q="jenkins pipeline" type="button">Jenkins Pipeline</button>
+          <button class="chip" data-q="prerequisites arn" type="button">Auth Prerequisites</button>
+          <button class="chip" data-q="KV v1 vs KV v2" type="button">KV v1 vs v2</button>
+          <button class="chip" data-q="Which auth method should I choose?" type="button">AppRole vs Kubernetes</button>
+          <button class="chip" data-q="How do policies work?" type="button">How policies work</button>
+        </div>
+      </div>
+
+      <div id="qa-search-status" class="search-status hidden" role="status" aria-live="polite"></div>
+
+      <div id="qa-intro-sections" class="intro-collapsible">
+        <div class="beginner-card">
+          <h2>Never heard of HashiCorp Vault before?</h2>
+          <p>Think of Vault as a central, locked safe for your applications. Instead of saving database passwords, API keys, or TLS certificates inside source code or <code>.env</code> files, your app proves its identity to Vault and receives only the secrets it is allowed to use.</p>
+        </div>
+
+        <div class="start-paths">
+          <button class="path-card jump-tab" data-goto="onboard" type="button">
+            <div class="path-icon">1</div>
+            <h3>Connect an Application</h3>
+            <p>Go here to onboard your app step by step and generate CLI commands and starter code.</p>
+          </button>
+
+          <button class="path-card jump-tab" data-goto="scenarios" type="button">
+            <div class="path-icon">2</div>
+            <h3>See Real Examples</h3>
+            <p>Walk through EC2 with Jenkins, Kubernetes pods, AWS IAM, and GitHub Actions.</p>
+          </button>
+
+          <button class="path-card jump-tab" data-goto="policy" type="button">
+            <div class="path-icon">3</div>
+            <h3>Build or Check a Policy</h3>
+            <p>Create permission files visually and check existing HCL policies for common errors.</p>
+          </button>
+
+          <button class="path-card jump-tab" data-goto="troubleshoot" type="button">
+            <div class="path-icon">4</div>
+            <h3>Fix an Error</h3>
+            <p>Troubleshoot 403 permission denied, invalid secret_id, expired leases, or 503 sealed.</p>
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <span class="filter-label">Browse topics:</span>
+        <div id="qa-categories" class="chip-row"></div>
+        <span id="qa-count" class="muted count-label"></span>
+      </div>
+
+      <div id="qa-results" class="accordion-list"></div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         TAB 2: REAL EXAMPLES & FLOWS
+         ═══════════════════════════════════════════════════════════════════════ -->
+    <section id="tab-scenarios" class="tab-panel">
+      <div class="welcome-hero">
+        <h1>Real Setup Examples</h1>
+        <p>Describe your setup, like <em>“my app is on AWS EC2 with Jenkins hosted in it and needs Vault secrets”</em>, to see how the pieces fit together.</p>
+
+        <div class="search-area">
+          <div class="search-box-wrap">
+            <input
+              id="sc-search-input"
+              type="search"
+              placeholder="Describe your setup... e.g. 'aws ec2 jenkins pipeline', 'kubernetes postgres', 'github actions'"
+              autocomplete="off"
+            />
+            <button id="sc-search-btn" class="btn btn-primary btn-sm" type="button">Search</button>
+            <button id="sc-clear-btn" class="btn btn-ghost btn-sm" type="button">Show All</button>
+          </div>
+          <div id="sc-suggest" class="search-suggest hidden" role="listbox" aria-label="Suggested examples"></div>
+        </div>
+
+        <div class="quick-starts">
+          <button class="chip sc-chip" data-q="aws ec2 jenkins pipeline" type="button">EC2 + Jenkins Pipeline</button>
+          <button class="chip sc-chip" data-q="kubernetes pod database" type="button">Kubernetes + Database</button>
+          <button class="chip sc-chip" data-q="aws ec2 iam secrets" type="button">AWS EC2 + IAM</button>
+          <button class="chip sc-chip" data-q="github actions oidc" type="button">GitHub Actions</button>
+          <button class="chip sc-chip" data-q="vm approle wrap" type="button">VM + AppRole</button>
+        </div>
+      </div>
+
+      <div id="sc-search-status" class="search-status hidden" role="status" aria-live="polite"></div>
+      <div id="sc-results" class="accordion-list"></div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         TAB 3: CONNECT AN APP
+         ═══════════════════════════════════════════════════════════════════════ -->
+    <section id="tab-onboard" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <h1>Connect Your App to Vault</h1>
+          <p class="muted">Pick your environment and secret type to check prerequisites and generate commands, policy, and starter code.</p>
+        </div>
+        <button id="copy-onboard-md-btn" class="btn btn-primary btn-sm" type="button">Copy Full Guide (Markdown)</button>
+      </div>
+
+      <div class="split-grid">
+        <div class="panel">
+          <span class="step-badge">Step 1: Your Application</span>
+          <h2>Tell us about your setup</h2>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="ob-app">App or Service Name</label>
+              <input id="ob-app" class="input" type="text" value="payment-service" placeholder="e.g. billing-api" />
+            </div>
+
+            <div class="field">
+              <label for="ob-env">Environment</label>
+              <select id="ob-env" class="input">
+                <option value="prod" selected>prod (Production)</option>
+                <option value="staging">staging</option>
+                <option value="qa">qa</option>
+                <option value="dev">dev</option>
+              </select>
+            </div>
+
+            <div class="field field-full">
+              <label for="ob-platform">Where does your app run?</label>
+              <select id="ob-platform" class="input">
+                <option value="kubernetes">Kubernetes / EKS / GKE / OpenShift</option>
+                <option value="aws">AWS (EC2, ECS, Lambda, Fargate)</option>
+                <option value="jenkins">Jenkins Pipeline (CI/CD)</option>
+                <option value="jwt_oidc">GitHub Actions or GitLab CI (OIDC)</option>
+                <option value="approle">Virtual Machine / Bare Metal Server</option>
+                <option value="github">GitHub Organization Team Access</option>
+                <option value="userpass">Local Dev / Learning Sandbox</option>
+              </select>
+            </div>
+
+            <div id="ob-prereq-fields" class="field field-full prereq-inputs"></div>
+
+            <div class="field field-full">
+              <label for="ob-engine">What kind of secrets does it need?</label>
+              <select id="ob-engine" class="input">
+                <option value="kv2">API Keys, Passwords, or Config (KV v2)</option>
+                <option value="database">Database Credentials (Postgres / MySQL / Oracle)</option>
+                <option value="pki">TLS / SSL Certificates (PKI)</option>
+                <option value="transit">Encrypt / Decrypt Data (Transit)</option>
+                <option value="ldap">Active Directory / LDAP Service Account</option>
+                <option value="kv1">Simple Unversioned Key-Value (KV v1)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="ob-ns">Namespace</label>
+              <input id="ob-ns" class="input" type="text" value="payments" placeholder="root or team-name" />
+              <div class="field-hint">Use <code>root</code> for open-source Vault</div>
+            </div>
+
+            <div class="field">
+              <label for="ob-access">Access Needed</label>
+              <select id="ob-access" class="input">
+                <option value="read" selected>Read-only (Recommended)</option>
+                <option value="crud">Read, Write &amp; Delete</option>
+              </select>
+            </div>
+
+            <div class="field field-full">
+              <label for="ob-stack">Show starter code for</label>
+              <select id="ob-stack" class="input">
+                <option value="python">Python (hvac SDK)</option>
+                <option value="jenkins">Jenkinsfile (Declarative Pipeline)</option>
+                <option value="k8s-agent">Kubernetes Vault Agent (No-Code YAML)</option>
+                <option value="github-action">GitHub Actions Workflow (YAML)</option>
+                <option value="spring">Java / Spring Cloud Vault</option>
+                <option value="curl">Shell / HTTP API (curl)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="prereq-box" id="ob-prereqs-box"></div>
+          <div class="arch-summary" id="ob-arch-summary"></div>
+        </div>
+
+        <div class="panel sticky-panel">
+          <span class="step-badge">Step 2: Generated Setup</span>
+          <div class="subtab-group subtab-mb">
+            <button class="ob-view-btn active" data-view="code" type="button">App Code</button>
+            <button class="ob-view-btn" data-view="policy" type="button">Policy (.hcl)</button>
+            <button class="ob-view-btn" data-view="cli" type="button">Admin Setup CLI</button>
+            <button class="ob-view-btn" data-view="checklist" type="button">Checklist</button>
+          </div>
+
+          <div id="ob-view-code" class="ob-view">
+            <div class="sub-block-head">
+              <span>Starter Integration Snippet</span>
+              <button class="btn btn-primary btn-xs copy-target" data-target="ob-code-out" type="button">Copy Code</button>
+            </div>
+            <pre class="code-block"><code id="ob-code-out"></code></pre>
+          </div>
+
+          <div id="ob-view-policy" class="ob-view hidden">
+            <div class="sub-block-head">
+              <span id="ob-policy-title">Generated HCL Policy</span>
+              <div class="btn-group">
+                <button id="ob-open-in-policy-btn" class="btn btn-ghost btn-xs" type="button">Customize</button>
+                <button class="btn btn-primary btn-xs copy-target" data-target="ob-policy-out" type="button">Copy HCL</button>
+              </div>
+            </div>
+            <pre class="code-block"><code id="ob-policy-out"></code></pre>
+          </div>
+
+          <div id="ob-view-cli" class="ob-view hidden">
+            <div class="sub-block-head">
+              <span>Vault Admin Setup Commands</span>
+              <button class="btn btn-primary btn-xs copy-target" data-target="ob-cli-out" type="button">Copy CLI</button>
+            </div>
+            <pre class="code-block"><code id="ob-cli-out"></code></pre>
+          </div>
+
+          <div id="ob-view-checklist" class="ob-view hidden">
+            <p class="muted">Verify these items before deploying:</p>
+            <ul id="ob-checklist-out" class="checklist"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="diagram-box diagram-after">
+        <div class="diagram-caption">
+          <span>Connection Flow</span>
+          <span id="ob-diag-label">Updates with your Step 1 choices</span>
+        </div>
+        <div id="ob-live-diagram"></div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         TAB 4: POLICY BUILDER & LINTER
+         ═══════════════════════════════════════════════════════════════════════ -->
+    <section id="tab-policy" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <h1>Vault Policy Builder</h1>
+          <p class="muted">Create clean HCL policies without memorizing internal paths, or check an existing policy for mistakes.</p>
+        </div>
+        <div class="subtab-group">
+          <button class="subtab-btn active" data-subtab="builder" type="button">Build a Policy</button>
+          <button class="subtab-btn" data-subtab="linter" type="button">Check Existing HCL</button>
+        </div>
+      </div>
+
+      <div id="policy-sub-builder" class="split-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <span class="step-badge">Step 1: Permissions</span>
+              <h2>Define access rules</h2>
+            </div>
+            <button id="add-rule-btn" class="btn btn-ghost btn-sm" type="button">+ Add Path</button>
+          </div>
+
+          <div class="field">
+            <label for="pol-name">Policy Name</label>
+            <input id="pol-name" class="input" type="text" value="payments-prod-policy" placeholder="e.g. orders-prod-policy" />
+          </div>
+
+          <div class="field">
+            <label>Or start from a common template</label>
+            <div id="policy-presets" class="chip-row"></div>
+          </div>
+
+          <div id="policy-rules-list" class="rules-stack"></div>
+        </div>
+
+        <div class="panel sticky-panel">
+          <div class="panel-header">
+            <div>
+              <span class="step-badge">Step 2: Output</span>
+              <h2>Your HCL Policy</h2>
+            </div>
+            <div class="btn-group">
+              <button id="copy-hcl-btn" class="btn btn-primary btn-sm" type="button">Copy HCL</button>
+              <button id="download-hcl-btn" class="btn btn-ghost btn-sm" type="button">Download .hcl</button>
+              <button id="send-to-linter-btn" class="btn btn-ghost btn-sm" type="button">Check Policy</button>
+            </div>
+          </div>
+
+          <div id="policy-warnings" class="stack-sm"></div>
+
+          <pre class="code-block"><code id="policy-hcl-output"></code></pre>
+
+          <div class="sub-block">
+            <div class="sub-block-head">
+              <span>Save to Vault with CLI</span>
+              <button id="copy-pol-cli-btn" class="btn btn-ghost btn-xs" type="button">Copy CLI</button>
+            </div>
+            <pre class="code-block code-sm"><code id="policy-cli-output"></code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div id="policy-sub-linter" class="split-grid hidden">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Paste your HCL policy</h2>
+            <div class="btn-group">
+              <button id="lint-sample-buggy" class="btn btn-ghost btn-sm" type="button">Try Buggy Example</button>
+              <button id="lint-sample-clean" class="btn btn-ghost btn-sm" type="button">Try Clean Example</button>
+            </div>
+          </div>
+          <textarea id="lint-input" class="textarea" rows="15" placeholder='path "kv/data/myapp/*" {
+  capabilities = ["read"]
+}'></textarea>
+        </div>
+
+          <div class="panel sticky-panel">
+            <div class="panel-header">
+              <h2>Policy Health Check</h2>
+              <span id="lint-badge" class="status-pill">Ready</span>
+            </div>
+            <div id="lint-findings" class="stack-sm"></div>
+          </div>
+        </div>
+
+      <div class="diagram-box diagram-after">
+        <div class="diagram-caption">
+          <span>How Vault Checks Permissions</span>
+          <span>Deny by Default</span>
+        </div>
+        <div id="pol-explainer-diagram"></div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         TAB 5: FIX AN ERROR
+         ═══════════════════════════════════════════════════════════════════════ -->
+    <section id="tab-troubleshoot" class="tab-panel">
+      <div class="welcome-hero">
+        <h1>Fix a Vault Error</h1>
+        <p>Search by error message or click a common problem below to see why it happens and the commands to diagnose and fix it.</p>
+
+        <div class="search-area">
+          <div class="search-box-wrap">
+            <input
+              id="ts-search-input"
+              type="search"
+              placeholder="Paste an error... e.g. '403 permission denied', 'invalid secret_id', 'sealed'"
+              autocomplete="off"
+            />
+            <button id="ts-search-btn" class="btn btn-primary btn-sm" type="button">Search</button>
+            <button id="ts-clear-btn" class="btn btn-ghost btn-sm" type="button">Show All</button>
+          </div>
+          <div id="ts-suggest" class="search-suggest hidden" role="listbox" aria-label="Suggested error fixes"></div>
+        </div>
+
+        <div class="quick-starts">
+          <button class="chip ts-chip" data-q="403 kv2" type="button">403 Permission Denied</button>
+          <button class="chip ts-chip" data-q="invalid secret_id" type="button">Invalid secret_id</button>
+          <button class="chip ts-chip" data-q="kubernetes jwt" type="button">Kubernetes Auth Failed</button>
+          <button class="chip ts-chip" data-q="lease expired" type="button">Token / Lease Expired</button>
+          <button class="chip ts-chip" data-q="503 sealed" type="button">Vault Sealed (503)</button>
+        </div>
+
+        <details class="details-box" style="text-align: left;">
+          <summary>Optional: Plug in your role, policy, or path to customize commands</summary>
+          <div class="mini-inputs">
+            <input id="ts-role" class="input" type="text" placeholder="Role name (e.g. billing-prod)" />
+            <input id="ts-policy" class="input" type="text" placeholder="Policy name (e.g. billing-policy)" />
+            <input id="ts-path" class="input" type="text" placeholder="Secret path (e.g. kv/data/billing/config)" />
+          </div>
+        </details>
+      </div>
+
+      <div id="ts-search-status" class="search-status hidden" role="status" aria-live="polite"></div>
+      <div id="ts-results" class="accordion-list"></div>
+    </section>
+
+    <!-- Community Feedback & Contribution Banner (visible across all tabs) -->
+    <section class="community-box" aria-label="Community feedback and GitHub contributions">
+      <div>
+        <h3>Missing your setup, found a mistake, or want a new feature?</h3>
+        <p>We are growing Vault Community Platform step by step from community feedback. If your required configuration is not listed here, reach out by opening an issue or contribute on GitHub.</p>
+      </div>
+      <div class="btn-group">
+        <a
+          class="btn btn-primary btn-sm"
+          href="https://github.com/iml0kesh/vault-community-platform/issues/new"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Request Setup / Feedback
+        </a>
+        <a
+          class="btn btn-sm"
+          href="https://github.com/iml0kesh/vault-community-platform"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Contribute on GitHub
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>Vault Community Platform</span>
+      <div class="footer-links">
+        <a href="https://github.com/iml0kesh/vault-community-platform/blob/master/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">How to Contribute</a>
+        <a href="https://github.com/iml0kesh/vault-community-platform" target="_blank" rel="noopener noreferrer">Contribute on GitHub</a>
+        <a href="https://github.com/iml0kesh/vault-community-platform/issues" target="_blank" rel="noopener noreferrer">Feedback &amp; Issues</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/diagrams.js"></script>
+  <script src="js/policy.js"></script>
+  <script src="js/onboard.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

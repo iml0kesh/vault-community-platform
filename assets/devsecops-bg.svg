@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" fill="none" stroke="#64748b" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Vault Lock / Safe -->
+  <g transform="translate(24,26)">
+    <rect x="0" y="10" width="26" height="20" rx="4"/>
+    <path d="M6 10V6a7 7 0 0 1 14 0v4"/>
+    <circle cx="13" cy="20" r="2.5"/>
+  </g>
+  <!-- Cloud / AWS -->
+  <g transform="translate(130,22)">
+    <path d="M10 24h20a6 6 0 0 0 1-11.9A9 9 0 0 0 13.5 9.5 7 7 0 0 0 10 24z"/>
+  </g>
+  <!-- Key -->
+  <g transform="translate(242,32)">
+    <circle cx="8" cy="10" r="6"/>
+    <path d="M14 10h16v5m-5-5v4"/>
+  </g>
+  <!-- Pipeline / Jenkins CI Nodes -->
+  <g transform="translate(46,130)">
+    <circle cx="6" cy="12" r="4"/>
+    <circle cx="24" cy="12" r="4"/>
+    <circle cx="42" cy="12" r="4"/>
+    <path d="M10 12h10m8 0h10"/>
+  </g>
+  <!-- Terminal / CLI -->
+  <g transform="translate(154,128)">
+    <rect x="0" y="0" width="30" height="22" rx="4"/>
+    <path d="M7 8l4 4-4 4m7 0h7"/>
+  </g>
+  <!-- Kubernetes Hex / Pod -->
+  <g transform="translate(250,124)">
+    <polygon points="15,2 27,9 27,23 15,30 3,23 3,9"/>
+    <circle cx="15" cy="16" r="4"/>
+  </g>
+  <!-- Vault Triangle / Shield -->
+  <g transform="translate(30,236)">
+    <path d="M4 4l13 24L30 4H4z"/>
+    <circle cx="17" cy="11" r="2"/>
+  </g>
+  <!-- Code / HCL Policy -->
+  <g transform="translate(140,234)">
+    <path d="M10 6L3 13l7 7M22 6l7 7-7 7M18 4l-4 18"/>
+  </g>
+  <!-- Git Branch / PR -->
+  <g transform="translate(248,232)">
+    <circle cx="6" cy="6" r="3.5"/>
+    <circle cx="6" cy="24" r="3.5"/>
+    <circle cx="22" cy="12" r="3.5"/>
+    <path d="M6 9.5v11M22 15.5c0 4-6 5-12.5 5"/>
+  </g>
+</svg>
